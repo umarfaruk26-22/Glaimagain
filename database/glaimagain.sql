@@ -117,6 +117,7 @@ CREATE TABLE `product_images` (
   `product_id` INT UNSIGNED NOT NULL,
   `image_path` VARCHAR(255) NOT NULL,
   `is_primary` TINYINT(1) NOT NULL DEFAULT 0,
+  `color` VARCHAR(80) DEFAULT NULL,
   `sort_order` INT NOT NULL DEFAULT 0,
   `created_at` TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
   FOREIGN KEY (`product_id`) REFERENCES `products` (`id`) ON DELETE CASCADE,
@@ -330,6 +331,46 @@ CREATE TABLE `carousel_slides` (
   `created_at` TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
   `updated_at` TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
   INDEX `idx_carousel_status_sort` (`status`, `sort_order`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- 18. API Keys Table (External Read-Only Catalog Sync)
+DROP TABLE IF EXISTS `api_keys`;
+CREATE TABLE `api_keys` (
+  `id` INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  `name` VARCHAR(120) NOT NULL,
+  `key_prefix` VARCHAR(24) NOT NULL,
+  `key_hash` CHAR(64) NOT NULL UNIQUE,
+  `scopes` JSON NOT NULL,
+  `allowed_ips` VARCHAR(500) DEFAULT NULL,
+  `status` ENUM('active', 'revoked') NOT NULL DEFAULT 'active',
+  `expires_at` DATETIME DEFAULT NULL,
+  `last_used_at` DATETIME DEFAULT NULL,
+  `last_used_ip` VARCHAR(45) DEFAULT NULL,
+  `total_requests` INT UNSIGNED NOT NULL DEFAULT 0,
+  `created_by` INT UNSIGNED DEFAULT NULL,
+  `created_at` TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  `updated_at` TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  INDEX `idx_api_keys_status` (`status`),
+  INDEX `idx_api_keys_prefix` (`key_prefix`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- 19. API Logs Table (Access Audit & Rate Limiting)
+DROP TABLE IF EXISTS `api_logs`;
+CREATE TABLE `api_logs` (
+  `id` BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  `api_key_id` INT UNSIGNED DEFAULT NULL,
+  `endpoint` VARCHAR(100) NOT NULL,
+  `method` VARCHAR(10) NOT NULL DEFAULT 'GET',
+  `filters_json` TEXT DEFAULT NULL,
+  `records_count` INT UNSIGNED NOT NULL DEFAULT 0,
+  `http_status` SMALLINT UNSIGNED NOT NULL DEFAULT 200,
+  `ip_address` VARCHAR(45) DEFAULT NULL,
+  `user_agent` VARCHAR(255) DEFAULT NULL,
+  `duration_ms` INT UNSIGNED NOT NULL DEFAULT 0,
+  `created_at` TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  INDEX `idx_api_logs_key_time` (`api_key_id`, `created_at`),
+  INDEX `idx_api_logs_created` (`created_at`),
+  FOREIGN KEY (`api_key_id`) REFERENCES `api_keys` (`id`) ON DELETE SET NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 SET FOREIGN_KEY_CHECKS = 1;

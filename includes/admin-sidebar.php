@@ -97,6 +97,13 @@ $currentUri = $_SERVER['REQUEST_URI'] ?? '';
         </li>
 
         <li class="admin-nav-item">
+            <a href="<?= BASE_URL ?>admin/api-keys" class="admin-nav-link <?= strpos($currentUri, '/api-keys') !== false ? 'active' : '' ?>">
+                <i class="fas fa-key"></i>
+                <span>API Keys &amp; Sync</span>
+            </a>
+        </li>
+
+        <li class="admin-nav-item">
             <a href="<?= BASE_URL ?>admin/settings" class="admin-nav-link <?= strpos($currentUri, '/settings') !== false ? 'active' : '' ?>">
                 <i class="fas fa-sliders-h"></i>
                 <span>Store Settings</span>
