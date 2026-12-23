@@ -44,7 +44,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     $expiresAt = $customExpiry . ' 23:59:59';
                 } else {
                     setFlashMessage('danger', 'Invalid custom expiry date format.');
-                    header('Location: ' . BASE_URL . 'admin/api-keys');
+                    header('Location: ' . BASE_URL . 'admin/api-keys/');
                     exit;
                 }
             } elseif (in_array($expiryPreset, ['30', '90', '180', '365'], true)) {
@@ -63,7 +63,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 }
                 if (count($validIps) !== count($ips)) {
                     setFlashMessage('danger', 'One or more IP addresses in the whitelist are invalid.');
-                    header('Location: ' . BASE_URL . 'admin/api-keys');
+                    header('Location: ' . BASE_URL . 'admin/api-keys/');
                     exit;
                 }
                 $cleanIps = !empty($validIps) ? implode(',', array_unique($validIps)) : null;
@@ -94,7 +94,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             ];
 
             setFlashMessage('success', "API key '{$name}' generated successfully. Copy it now — it will not be shown again!");
-            header('Location: ' . BASE_URL . 'admin/api-keys');
+            header('Location: ' . BASE_URL . 'admin/api-keys/');
             exit;
         }
     } elseif ($action === 'revoke') {
@@ -103,7 +103,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $pdo->prepare("UPDATE `api_keys` SET `status` = 'revoked' WHERE `id` = ?")->execute([$keyId]);
             setFlashMessage('warning', 'API key revoked. External websites using this key can no longer connect.');
         }
-        header('Location: ' . BASE_URL . 'admin/api-keys');
+        header('Location: ' . BASE_URL . 'admin/api-keys/');
         exit;
     } elseif ($action === 'activate') {
         $keyId = (int)($_POST['key_id'] ?? 0);
@@ -111,7 +111,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $pdo->prepare("UPDATE `api_keys` SET `status` = 'active' WHERE `id` = ?")->execute([$keyId]);
             setFlashMessage('success', 'API key reactivated.');
         }
-        header('Location: ' . BASE_URL . 'admin/api-keys');
+        header('Location: ' . BASE_URL . 'admin/api-keys/');
         exit;
     } elseif ($action === 'delete') {
         $keyId = (int)($_POST['key_id'] ?? 0);
@@ -119,12 +119,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $pdo->prepare("DELETE FROM `api_keys` WHERE `id` = ?")->execute([$keyId]);
             setFlashMessage('info', 'API key permanently deleted.');
         }
-        header('Location: ' . BASE_URL . 'admin/api-keys');
+        header('Location: ' . BASE_URL . 'admin/api-keys/');
         exit;
     } elseif ($action === 'clear_logs') {
         $pdo->exec("DELETE FROM `api_logs`");
         setFlashMessage('info', 'API activity logs cleared.');
-        header('Location: ' . BASE_URL . 'admin/api-keys');
+        header('Location: ' . BASE_URL . 'admin/api-keys/');
         exit;
     }
 }
@@ -371,14 +371,14 @@ require_once __DIR__ . '/../../includes/admin-header.php';
                                 <?php endif; ?>
                             </td>
                             <td>
-                                <a href="<?= BASE_URL ?>admin/api-keys?log_key_id=<?= (int)$k['id'] ?>#apiLogsSection" class="text-decoration-none fw-bold text-emerald">
+                                <a href="<?= BASE_URL ?>admin/api-keys/?log_key_id=<?= (int)$k['id'] ?>#apiLogsSection" class="text-decoration-none fw-bold text-emerald">
                                     <?= number_format((int)$k['total_requests']) ?>
                                 </a>
                             </td>
                             <td class="text-end">
                                 <div class="d-inline-flex gap-1">
                                     <?php if ($k['status'] === 'active'): ?>
-                                        <form method="POST" action="<?= BASE_URL ?>admin/api-keys" class="d-inline">
+                                        <form method="POST" action="<?= BASE_URL ?>admin/api-keys/" class="d-inline">
                                             <?= csrfField() ?>
                                             <input type="hidden" name="action" value="revoke">
                                             <input type="hidden" name="key_id" value="<?= (int)$k['id'] ?>">
@@ -387,7 +387,7 @@ require_once __DIR__ . '/../../includes/admin-header.php';
                                             </button>
                                         </form>
                                     <?php else: ?>
-                                        <form method="POST" action="<?= BASE_URL ?>admin/api-keys" class="d-inline">
+                                        <form method="POST" action="<?= BASE_URL ?>admin/api-keys/" class="d-inline">
                                             <?= csrfField() ?>
                                             <input type="hidden" name="action" value="activate">
                                             <input type="hidden" name="key_id" value="<?= (int)$k['id'] ?>">
@@ -397,7 +397,7 @@ require_once __DIR__ . '/../../includes/admin-header.php';
                                         </form>
                                     <?php endif; ?>
 
-                                    <form method="POST" action="<?= BASE_URL ?>admin/api-keys" class="d-inline">
+                                    <form method="POST" action="<?= BASE_URL ?>admin/api-keys/" class="d-inline">
                                         <?= csrfField() ?>
                                         <input type="hidden" name="action" value="delete">
                                         <input type="hidden" name="key_id" value="<?= (int)$k['id'] ?>">
@@ -421,11 +421,11 @@ require_once __DIR__ . '/../../includes/admin-header.php';
         <div class="d-flex align-items-center gap-2">
             <h6 class="fw-bold text-emerald mb-0">Recent API Activity Logs (Last 50)</h6>
             <?php if ($logKeyFilter > 0): ?>
-                <a href="<?= BASE_URL ?>admin/api-keys#apiLogsSection" class="badge bg-secondary text-decoration-none">Clear Filter &times;</a>
+                <a href="<?= BASE_URL ?>admin/api-keys/#apiLogsSection" class="badge bg-secondary text-decoration-none">Clear Filter &times;</a>
             <?php endif; ?>
         </div>
         <?php if (!empty($logs)): ?>
-            <form method="POST" action="<?= BASE_URL ?>admin/api-keys" class="d-inline">
+            <form method="POST" action="<?= BASE_URL ?>admin/api-keys/" class="d-inline">
                 <?= csrfField() ?>
                 <input type="hidden" name="action" value="clear_logs">
                 <button type="submit" class="btn btn-outline-secondary btn-sm" onclick="return confirm('Clear all API request logs?');">
@@ -489,7 +489,7 @@ require_once __DIR__ . '/../../includes/admin-header.php';
 <!-- Generate API Key Modal -->
 <div class="modal fade" id="generateKeyModal" tabindex="-1" aria-labelledby="generateKeyModalLabel" aria-hidden="true">
     <div class="modal-dialog modal-lg modal-dialog-centered">
-        <form method="POST" action="<?= BASE_URL ?>admin/api-keys" class="modal-content">
+        <form method="POST" action="<?= BASE_URL ?>admin/api-keys/" class="modal-content">
             <?= csrfField() ?>
             <input type="hidden" name="action" value="create">
             <div class="modal-header" style="background: #013C26; color: #FFFFFF;">
