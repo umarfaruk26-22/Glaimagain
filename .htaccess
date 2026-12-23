@@ -2,16 +2,6 @@
     RewriteEngine On
     RewriteBase /
 
-    # 0. Preserve Authorization header for FastCGI/Hostinger PHP & block private API bootstrap files
-    RewriteCond %{HTTP:Authorization} .
-    RewriteRule ^ - [E=HTTP_AUTHORIZATION:%{HTTP:Authorization}]
-    RewriteRule ^api/v1/_.*\.php$ - [F,L,NC]
-
-    # 0b. Clean extensionless API v1 routing (never 301-redirect API requests)
-    RewriteCond %{REQUEST_FILENAME} !-f
-    RewriteCond %{REQUEST_FILENAME} !-d
-    RewriteRule ^api/v1/([a-zA-Z0-9_-]+)/?$ api/v1/$1.php [L,QSA]
-
     # 1. Hide .php extension: ONLY 301-redirect GET/HEAD storefront requests (never API or OPTIONS preflight)
     RewriteCond %{REQUEST_METHOD} !^(POST|PUT|DELETE|OPTIONS)$ [NC]
     RewriteCond %{REQUEST_URI} !/api/ [NC]

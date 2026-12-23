@@ -97,9 +97,9 @@ $currentUri = $_SERVER['REQUEST_URI'] ?? '';
         </li>
 
         <li class="admin-nav-item">
-            <a href="<?= BASE_URL ?>admin/api-keys/" class="admin-nav-link <?= strpos($currentUri, '/api-keys') !== false ? 'active' : '' ?>">
-                <i class="fas fa-key"></i>
-                <span>API Keys &amp; Sync</span>
+            <a href="<?= BASE_URL ?>admin/external-sync/" class="admin-nav-link <?= strpos($currentUri, '/external-sync') !== false ? 'active' : '' ?>">
+                <i class="fas fa-cloud-download-alt"></i>
+                <span>External Sync &amp; Export</span>
             </a>
         </li>
 
